@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>House of Lost Names</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="game.078a549e61ee363d2ce1.css" rel="stylesheet"></head>
+<body>
+  <div id="opening-menu" class="hidden panel">
+    <h1>House of Lost Names</h1>
+    <p>A multiplayer haunted-house adventure for up to 10 players.</p>
+    <strong>Username</strong>
+    <input type="text" id="username-input" placeholder="Enter your username" />
+    <button id="create-game-button">Create game</button>
+    <button id="join-game-button">Join a game</button>
+  </div>
+
+  <div id="choose-game-to-join-menu" class="hidden panel">
+    <h2>Available houses</h2>
+    <table><tbody id="game-list-body"></tbody></table>
+  </div>
+
+  <div id="wait-for-players-menu" class="hidden panel">
+    <h2>Waiting for players</h2>
+    <div id="player-list"></div>
+    <button id="start-game-button">Start game</button>
+  </div>
+
+  <div id="character-selection-menu" class="hidden panel selection-panel">
+    <h2>Choose who wakes in the Waking Room</h2>
+    <p id="selection-instructions">First choose a character.</p>
+    <div id="character-choices"></div>
+    <div id="starting-item-choices"></div>
+  </div>
+
+  <div id="game-view" class="hidden">
+    <header>
+      <h1><span id="game-name-value"></span></h1>
+      <div id="turn-indicator"></div>
+    </header>
+    <main class="game-layout">
+      <aside class="left-panel">
+        <div id="stats"></div>
+        <h3>Inventory</h3>
+        <div id="inventory"></div>
+      </aside>
+      <section class="house-panel">
+        <div id="room-board"></div>
+        <div id="actions"></div>
+      </section>
+      <aside class="right-panel">
+        <h3>Action log</h3>
+        <div id="action-log"></div>
+        <div id="chat-container">
+          <div id="chat-log"></div>
+          <input type="text" id="chat-input" placeholder="Action or chat..." />
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="disconnect-modal" class="hidden"><div><h2>Disconnected</h2><button id="reconnect-button">Reconnect</button></div></div>
+  <div id="lore-dialog" class="hidden lore-modal" role="dialog" aria-modal="true" aria-labelledby="lore-title">
+    <form id="lore-form" class="lore-dialog-content">
+      <h2 id="lore-title">Name a piece of the house's history</h2>
+      <p id="lore-description"></p>
+      <label id="lore-label" for="lore-input"></label>
+      <input id="lore-input" type="text" maxlength="40" required autocomplete="off" />
+      <button id="lore-submit" type="submit">Add to the story</button>
+    </form>
+  </div>
+  <div id="event-dialog" class="hidden lore-modal" role="dialog" aria-modal="true" aria-labelledby="event-title">
+    <section class="lore-dialog-content event-dialog-content">
+      <h2 id="event-title"></h2>
+      <p id="event-description"></p>
+      <div id="event-choices"></div>
+    </section>
+  </div>
+<script type="text/javascript" src="game.5f7e5c109898bfa158a3.js"></script></body>
+</html>

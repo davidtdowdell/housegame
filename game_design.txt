@@ -1,0 +1,49 @@
+Create a multiplayer browser-based game based strongly off of Betrayal at House on the Hill that will support up to at least 10 players and be fun and entertaining for everyone. 
+
+The server will run, and any clients who connect to it will be able to enter a username and then either Create a game or join an existing game, which can then be started by the host when everyone has joined.
+
+Each client will represent one player who will control one character in the game. At the beginning of the game, each player will choose a character class and a starting item from a random selection of 3. 
+
+
+Each character will have 3 stats: Brains, Brawn, and Booyah from 1-6. Brains represent a character's intelligence, Brawn represents their physical strength, and Booyah represents their willpower or charm. Different classes start with different amounts. If any stat gets reduced to 0, the character loses all items, disappears and respawns in a random room as a Ghost with 0s for all stats. 
+
+
+Various elements in the game will ask for an "ability check" of Brains, Brawn, or Booyah. This will consist of rolling 1d6 and adding the Brains, Brawn, or Booyah stat to it. 
+
+On a turn, a player may do one of the following:
+1. Move to an adjacent room. Moving to a new room will reveal the room's description, and possibly prompt the player to supply a name of some lore element. 
+2. Search the room they are in. If an item is found, it may be picked up during this action. If the room has no items, a search may instead trigger a room event.
+3. Pick up an item.
+4. Drop one or more items.
+5. Attack another creature in the same room. Make a Brawn ability check. The attacked creature also makes a Brawn ability check. If the attacker rolls equal or higher, the attacked creature's Brawn is reduced by 1.
+
+Using an item is a free action and does not use the player's one queued turn action. This allows items that prepare a bonus for the next attack or movement to be used before taking that action.
+
+
+Players take turns simultaneously. The server will queue all requests before resolving them. After a timeout, a player who hasn't yet input a request will just do nothing. Conflicting requests such as multiple players trying to pick up the same item will be resolved by randomly having one player pick it up and the other do nothing. If there are multiple attacks, all creatures roll every required brawn ability checks before any brawn scores are reduced. If someone is attacked, but tries to move in the same turn, the attack will resolve first.
+
+Rooms:
+Every room is a square that has up to 4 doors (north, east, south, west) to possibly connect to other rooms. Every room has a name and a short description that may contain lore elements. Whenever a player chooses to move from one room in a direction that has a doorway but not a room on the other side, a new room will randomly be placed there. 
+Every room will have a description that may include lore elements.
+Discovering a new room may also trigger a random event, which will be a description with some lore elements and a reason to make an ability check. Results of the ability check will lead to either a benefit (increased ability score, item, or something) or detriment (damage to an ability score).
+
+Lore elements: Certain lore elements will be filled in by players, Mad-libs style. The first time it is encountered, it will be filled in by that player, and then every other time it will be filled in with whatever that player said. These lore elements will include things like: The owner's name, family members' names, the current year, the property name, the country name,  the name of a disease, the name of a monster, etc, etc. 
+
+Items have descriptions that may contain lore elements, and can have any sort of abilities, like teleporting to the location of another player, raising a stat, attacking with a stat other than brawn, duplicating another item in the same room, getting to move more than 1 room, making a room impassable, etc.
+
+
+Once at least 10 rooms have been discovered, and at least double the number of rooms as players have been discovered, every new room will cause a 10% chance for the Haunt to start. Possible Haunts include:
+
+Haunt 1: They Not Like Us:
+ Every player is randomly put on one of 2 teams, and is told that everyone on the other team has transformed into a monster. The first team to eliminate all members of the other team wins. Players who have become ghosts count as being eliminated. 
+
+Haunt 2: Don't You Know That You're Toxic?:
+  One of the players becomes Infected, and is allowed to move two spaces instead of one. His goal will be to Attack every other player (a success will cause them to be Infected, rather than reducing their brawn). The other players must find the Cure, an item that allows a player to Attack an infected player, and if successful, remove the "infected" condition. The game ends when either all players are infected, or all are cured. Infected players cannot use items and automatically drop all of theirs when they become infected.
+
+
+  
+Client-side Display: For each player, the display will center on the room that they are in, with space for up to 2 rooms on either side to be visible. Each explored room will have a visible name indicating which room it is and when a player mouses over it or taps on it it displays the room's description. There will be a button for each of the player's available options and a text box with a sort of "action log" that will display what every player does each round. Any other characters in nearby rooms will be visible.
+
+When a Haunt begins, a pop-up explains its rules and the player's role. When its win or loss condition is met, a summary pop-up reports the outcome and lets the host start a new game with the same players.
+
+
