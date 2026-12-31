@@ -10,8 +10,6 @@ import {
 let selectedCharacterId = null;
 let activeLoreKey = null;
 let activeEventId = null;
-let activeHauntId = null;
-let dismissedHauntId = null;
 let activeGameOverId = null;
 let dismissedGameOverId = null;
 
@@ -29,6 +27,11 @@ function button(text, handler) {
   const node = el('button', 'action-button', text);
   node.onclick = handler;
   return node;
+}
+
+function setHoverDescription(title, description) {
+  document.getElementById('hover-description-title').textContent = title;
+  document.getElementById('hover-description-text').textContent = description;
 }
 
 function renderCharacterToken(player, isMe) {
@@ -57,8 +60,49 @@ function renderCharacterToken(player, isMe) {
   token.appendChild(avatar);
   token.appendChild(details);
   token.style.setProperty('--token-color', player.infected ? '#a52e32' : playerColor(player.id));
-  token.title = `${player.username}: ${details.textContent}`;
-  token.setAttribute('aria-label', token.title);
+  const characterDescription = player.character && player.character.description
+    ? player.character.description
+    : 'A survivor drawn into the house’s story.';
+  const conditionDescription = player.ghost
+    ? ' This character is now a ghost.'
+    : player.infected ? ' This character is infected.' : '';
+  const description = `${characterDescription} Brains ${player.stats.brains}, Brawn ${player.stats.brawn}, Booyah ${player.stats.booyah}.${conditionDescription}`;
+  token.tabIndex = 0;
+  token.setAttribute('aria-label', `${player.username}: ${description}`);
+  token.setAttribute('aria-describedby', 'hover-description');
+  token.addEventListener('mouseenter', () => {
+    setHoverDescription(`${player.username}${isMe ? ' (you)' : ''} — ${subtitle}`, description);
+  });
+  token.addEventListener('focus', () => {
+    setHoverDescription(`${player.username}${isMe ? ' (you)' : ''} — ${subtitle}`, description);
+  });
+  token.addEventListener('click', () => {
+    setHoverDescription(`${player.username}${isMe ? ' (you)' : ''} — ${subtitle}`, description);
+  });
+  return token;
+}
+
+function renderMonsterToken(monster) {
+  const token = el('div', 'monster-token');
+  const avatar = el('span', 'monster-token-avatar', '!');
+  const details = el('span', 'monster-token-details');
+  details.appendChild(el('strong', '', monster.name));
+  details.appendChild(el('small', '', `Brawn ${monster.stats.brawn}`));
+  token.appendChild(avatar);
+  token.appendChild(details);
+  const description = `${monster.description} Brawn ${monster.stats.brawn}.${monster.attackFlavor ? ` It ${monster.attackFlavor}.` : ''}`;
+  token.tabIndex = 0;
+  token.setAttribute('aria-label', `${monster.name}: ${description}`);
+  token.setAttribute('aria-describedby', 'hover-description');
+  token.addEventListener('mouseenter', () => {
+    setHoverDescription(monster.name, description);
+  });
+  token.addEventListener('focus', () => {
+    setHoverDescription(monster.name, description);
+  });
+  token.addEventListener('click', () => {
+    setHoverDescription(monster.name, description);
+  });
   return token;
 }
 
@@ -165,7 +209,9 @@ export function renderEventDialog(pendingEvent) {
   if (activeEventId === pendingEvent.id) return;
 
   activeEventId = pendingEvent.id;
-  title.textContent = pendingEvent.title;
+  title.textContent = pendingEvent.kind === 'monster'
+    ? `Monster encounter: ${pendingEvent.title}`
+    : pendingEvent.title;
   description.textContent = pendingEvent.description;
   choices.innerHTML = '';
   pendingEvent.choices.forEach(choice => {
@@ -181,31 +227,6 @@ export function renderEventDialog(pendingEvent) {
     choices.appendChild(option);
   });
   dialog.classList.remove('hidden');
-}
-
-export function renderHauntDialog(haunt) {
-  const dialog = document.getElementById('haunt-dialog');
-  const title = document.getElementById('haunt-title');
-  const description = document.getElementById('haunt-description');
-  const role = document.getElementById('haunt-role');
-  const close = document.getElementById('haunt-close');
-  if (!haunt || dismissedHauntId === haunt.id) {
-    activeHauntId = null;
-    dialog.classList.add('hidden');
-    return;
-  }
-  if (activeHauntId === haunt.id) return;
-
-  activeHauntId = haunt.id;
-  title.textContent = `The Haunt: ${haunt.name}`;
-  description.textContent = haunt.description;
-  role.textContent = haunt.roleDescription;
-  close.onclick = () => {
-    dismissedHauntId = haunt.id;
-    dialog.classList.add('hidden');
-  };
-  dialog.classList.remove('hidden');
-  close.focus();
 }
 
 export function renderGameOverDialog(gameOver, isHost) {
@@ -241,11 +262,12 @@ function renderGame(update) {
   document.getElementById('game-name-value').textContent = update.name;
   document.getElementById('turn-indicator').textContent =
     `Round ${update.round}${update.haunt ? ` - Haunt: ${update.haunt.name}` : ''}`;
+  document.getElementById('main-status').textContent = update.mainStatus;
 
   const player = update.me;
   const stats = document.getElementById('stats');
   if (player) {
-    const conditions = [player.ghost && 'GHOST', player.infected && 'INFECTED', player.team !== null && `TEAM ${player.team + 1}`].filter(Boolean);
+    const conditions = [player.ghost && 'GHOST', player.infected && 'INFECTED', player.warded && 'WARDED', player.team !== null && `TEAM ${player.team + 1}`].filter(Boolean);
     stats.innerHTML = '';
     stats.appendChild(el('h3', '', player.character ? player.character.name : 'Choose a character'));
     stats.appendChild(el('div', '', `Username: ${player.username}`));
@@ -258,6 +280,7 @@ function renderGame(update) {
   (player.items || []).forEach(item => {
     const row = el('div', 'inventory-item');
     row.appendChild(el('strong', '', item.name));
+    if (item.rarity === 'rare') row.appendChild(el('small', 'item-rarity', 'Rare'));
     row.appendChild(el('span', '', item.description));
     row.appendChild(el('span', 'item-effect-description', item.effectDescription || 'No known effect.'));
     if (item.effect !== 'cure') {
@@ -270,6 +293,18 @@ function renderGame(update) {
 
   const board = document.getElementById('room-board');
   board.innerHTML = '';
+  board.onmouseleave = () => setHoverDescription(
+    'Explore the house',
+    'Hover over or focus a room, character, or creature to learn more.',
+  );
+  board.onfocusout = event => {
+    if (!board.contains(event.relatedTarget)) {
+      setHoverDescription(
+        'Explore the house',
+        'Hover over or focus a room, character, or creature to learn more.',
+      );
+    }
+  };
   const centerX = player.room.x;
   const centerY = player.room.y;
   update.rooms.forEach(room => {
@@ -277,10 +312,24 @@ function renderGame(update) {
     tile.style.gridColumn = `${room.x - centerX + 3}`;
     tile.style.gridRow = `${room.y - centerY + 3}`;
     tile.tabIndex = 0;
-    tile.setAttribute('aria-label', `${room.name}. Select to read the description.`);
+    tile.setAttribute('aria-label', `${room.name}. Hover or focus to read the description.`);
+    tile.setAttribute('aria-describedby', 'hover-description');
     if (room.x === centerX && room.y === centerY) tile.classList.add('current-room');
     tile.appendChild(el('strong', 'room-name', room.name));
-    tile.appendChild(el('div', 'room-description', room.description));
+    tile.appendChild(el('small', 'room-hover-hint', 'Hover or focus for details'));
+    if (room.searchesRemaining !== undefined) {
+      tile.appendChild(el(
+        'small',
+        'room-search-status',
+        room.searchesRemaining ? `${room.searchesRemaining} searches left` : 'Scoured clean',
+      ));
+    }
+    if (room.monsterSafe) {
+      tile.appendChild(el('small', 'room-safety-status', 'Monster attacks harmless'));
+    }
+    const showRoomDescription = () => setHoverDescription(room.name, room.description);
+    tile.addEventListener('mouseenter', showRoomDescription);
+    tile.addEventListener('focus', showRoomDescription);
     room.doors.forEach(direction => {
       const door = el('span', `door door-${direction}`);
       door.setAttribute('aria-label', `${direction} door`);
@@ -289,16 +338,24 @@ function renderGame(update) {
     room.items.forEach(item => {
       tile.appendChild(el('div', 'room-item-marker', `Item: ${item.name}`));
     });
+    const occupants = el('div', 'room-occupants');
+    const addEntityToken = token => {
+      token.addEventListener('mouseleave', event => {
+        if (tile.contains(event.relatedTarget)) showRoomDescription();
+      });
+      token.addEventListener('blur', event => {
+        if (tile.contains(event.relatedTarget)) showRoomDescription();
+      });
+      occupants.appendChild(token);
+    };
     update.players
       .filter(other => other.room.x === room.x && other.room.y === room.y)
-      .forEach(other => tile.appendChild(renderCharacterToken(other, other.id === player.id)));
+      .forEach(other => addEntityToken(renderCharacterToken(other, other.id === player.id)));
+    (room.monsters || []).forEach(monster => addEntityToken(renderMonsterToken(monster)));
+    if (occupants.childElementCount) tile.appendChild(occupants);
     tile.addEventListener('click', event => {
-      if (event.target.closest('button')) return;
-      const wasOpen = tile.classList.contains('show-description');
-      board.querySelectorAll('.show-description').forEach(openTile => {
-        openTile.classList.remove('show-description');
-      });
-      if (!wasOpen) tile.classList.add('show-description');
+      if (event.target.closest('button, .character-token, .monster-token')) return;
+      showRoomDescription();
     });
     board.appendChild(tile);
   });
@@ -321,9 +378,39 @@ function renderGame(update) {
         pickupButton.title = `${item.description} ${item.effectDescription || ''}`;
         actions.appendChild(pickupButton);
       });
+      (currentRoom.monsters || []).forEach(monster => {
+        actions.appendChild(button(`Attack ${monster.name}`, () => (
+          submitAction({ type: 'attack', targetId: monster.id })
+        )));
+      });
+      if (currentRoom.brawnRest) {
+        const startingBrawn = player.character ? player.character.brawn : player.stats.brawn;
+        const restButton = button(
+          player.stats.brawn < startingBrawn ? 'Rest (+1 Brawn)' : 'Rest (Brawn full)',
+          () => submitAction({ type: 'rest' }),
+        );
+        restButton.disabled = update.actionPending || player.ghost ||
+          player.stats.brawn >= startingBrawn;
+        restButton.title = `Recover 1 Brawn per round, up to your starting value of ${startingBrawn}.`;
+        actions.appendChild(restButton);
+      }
     }
-    ['north', 'east', 'south', 'west'].forEach(direction => actions.appendChild(button(`Move ${direction}`, () => submitAction({ type: 'move', direction }))));
-    actions.appendChild(button('Search', () => submitAction({ type: 'search' })));
+    ['north', 'east', 'south', 'west'].forEach(direction => {
+      const moveButton = button(`Move ${direction}`, () => (
+        submitAction({ type: 'move', direction })
+      ));
+      moveButton.disabled = !currentRoom || !currentRoom.doors.includes(direction);
+      if (moveButton.disabled) moveButton.title = `There is no ${direction} door in this room.`;
+      actions.appendChild(moveButton);
+    });
+    const searchButton = button(
+      currentRoom && currentRoom.searchesRemaining > 0
+        ? `Search (${currentRoom.searchesRemaining} left)`
+        : 'Searched clean',
+      () => submitAction({ type: 'search' }),
+    );
+    searchButton.disabled = !currentRoom || currentRoom.searchesRemaining <= 0;
+    actions.appendChild(searchButton);
     actions.appendChild(button('Drop all', () => submitAction({ type: 'drop' })));
     update.players.filter(other => other.id !== player.id && other.room.x === player.room.x && other.room.y === player.room.y).forEach(other => actions.appendChild(button(`Attack ${other.username}`, () => submitAction({ type: 'attack', targetId: other.id }))));
   }

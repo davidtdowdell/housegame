@@ -6,4 +6,11 @@ module.exports = [
   { key: 'countryName', label: 'The country where the estate stands' },
   { key: 'diseaseName', label: 'The illness that struck the family' },
   { key: 'monsterName', label: 'The thing the experiments awakened' },
+  { key: 'familySurname', label: 'The family surname' },
+  { key: 'doctorName', label: 'The physician who treated the family' },
+  { key: 'ritualName', label: 'The name of the forbidden rite' },
+  { key: 'familySecret', label: 'The truth the family tried to hide' },
+  { key: 'promiseWords', label: 'The promise the missing child asked the family to keep' },
+  { key: 'childKeepsake', label: 'The object the missing child treasured most' },
+  { key: 'secretWitness', label: 'The servant who witnessed the family’s final night' },
 ];

@@ -67,7 +67,7 @@ class GameList {
       currentGame.removePlayer(socket);
       if (Object.keys(currentGame.players).length === 0) {
         clearInterval(currentGame.updateInterval);
-        clearInterval(currentGame.roundTimeout);
+        clearTimeout(currentGame.roundTimeout);
         delete this.games[currentGame.id];
       } else {
         currentGame.broadcastPlayerList();

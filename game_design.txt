@@ -5,31 +5,33 @@ The server will run, and any clients who connect to it will be able to enter a u
 Each client will represent one player who will control one character in the game. At the beginning of the game, each player will choose a character class and a starting item from a random selection of 3. 
 
 
-Each character will have 3 stats: Brains, Brawn, and Booyah from 1-6. Brains represent a character's intelligence, Brawn represents their physical strength, and Booyah represents their willpower or charm. Different classes start with different amounts. If any stat gets reduced to 0, the character loses all items, disappears and respawns in a random room as a Ghost with 0s for all stats. 
+Each character will have 3 stats: Brains, Brawn, and Booyah from 1-6. Brains represent a character's intelligence, Brawn represents their physical strength, and Booyah represents their willpower or charm. Different classes start with different amounts. Before the Haunt starts, stats cannot fall below 1. Once the Haunt begins, if any stat reaches 0, the character loses all items, disappears and respawns in a random room as a Ghost with 0s for all stats.
 
 
 Various elements in the game will ask for an "ability check" of Brains, Brawn, or Booyah. This will consist of rolling 1d6 and adding the Brains, Brawn, or Booyah stat to it. 
 
 On a turn, a player may do one of the following:
 1. Move to an adjacent room. Moving to a new room will reveal the room's description, and possibly prompt the player to supply a name of some lore element. 
-2. Search the room they are in. If an item is found, it may be picked up during this action. If the room has no items, a search may instead trigger a room event.
+2. Search the room they are in. Each room has a finite search budget (normally two searches); every search consumes one attempt. A room never generates unlimited new items. A search can uncover one item, trigger a non-monster event, or turn up nothing. Monsters are discovered only by entering newly revealed rooms. When the search budget is gone, the room is scoured clean.
 3. Pick up an item.
 4. Drop one or more items.
-5. Attack another creature in the same room. Make a Brawn ability check. The attacked creature also makes a Brawn ability check. If the attacker rolls equal or higher, the attacked creature's Brawn is reduced by 1.
+5. Attack another creature or monster in the same room. Make a Brawn ability check. The attacked creature also makes a Brawn ability check. If the attacker rolls equal or higher, the attacked creature's Brawn is reduced by 1. A monster is defeated when its Brawn reaches 0.
+6. Rest in the Warming Room to recover 1 Brawn, up to the character's starting Brawn.
 
 Using an item is a free action and does not use the player's one queued turn action. This allows items that prepare a bonus for the next attack or movement to be used before taking that action.
 
 
-Players take turns simultaneously. The server will queue all requests before resolving them. After a timeout, a player who hasn't yet input a request will just do nothing. Conflicting requests such as multiple players trying to pick up the same item will be resolved by randomly having one player pick it up and the other do nothing. If there are multiple attacks, all creatures roll every required brawn ability checks before any brawn scores are reduced. If someone is attacked, but tries to move in the same turn, the attack will resolve first.
+Players take turns simultaneously. The server will queue all requests before resolving them. After 30 seconds, a player who hasn't yet input a request will just do nothing. The timeout restarts after each resolved round. Conflicting requests such as multiple players trying to pick up the same item will be resolved by randomly having one player pick it up and the other do nothing. Each creature can take only one action per round; a defeated monster cannot complete a queued attack. If there are multiple attacks, all creatures roll every required brawn ability checks before any brawn scores are reduced. If a creature is attacked while choosing to move, the attack resolves first and the creature still moves afterward.
 
 Rooms:
 Every room is a square that has up to 4 doors (north, east, south, west) to possibly connect to other rooms. Every room has a name and a short description that may contain lore elements. Whenever a player chooses to move from one room in a direction that has a doorway but not a room on the other side, a new room will randomly be placed there. 
 Every room will have a description that may include lore elements.
-Discovering a new room may also trigger a random event, which will be a description with some lore elements and a reason to make an ability check. Results of the ability check will lead to either a benefit (increased ability score, item, or something) or detriment (damage to an ability score).
+The Warming Room has a fire and chairs where players may spend their action to recover 1 Brawn per round, but never above their character's starting value.
+Discovering a new room may reveal a random event or a monster. A monster discovery places that NPC in the room; it is not an event check and does not disappear after being discovered. Monsters are visible on the map and pursue the nearest living player through connected rooms. They attack with Brawn when they share a room with a player. The skittish Hushling and Candle-Eater may instead retreat to a discovered neighboring room when attacked; attacks resolve first, and a surviving fleeing monster still moves. Saint Orra’s Sanctuary is a refuge where monster attacks do no damage. Players can fight back with the normal Attack action; each living player who attacks a monster receives an item reward if the group defeats it. Monsters include the Hushling, Candle-Eater, Porcelain Stag, Bellwether, Stairwell Widow, Understudy, Moss King, and the Guest in the Walls. Non-monster events use approachable ability checks or offer distinct actions; outcomes can open passages, grant a future movement, provide protection, or call a monster into the room.
 
-Lore elements: Certain lore elements will be filled in by players, Mad-libs style. The first time it is encountered, it will be filled in by that player, and then every other time it will be filled in with whatever that player said. These lore elements will include things like: The owner's name, family members' names, the current year, the property name, the country name,  the name of a disease, the name of a monster, etc, etc. 
+Lore elements: Certain lore elements will be filled in by players, Mad-libs style. The first time it is encountered, it will be filled in by that player, and then every other time it will be filled in with whatever that player said. These lore elements include the owner's name, the missing child's name, the family's surname, the physician's name, the year the family vanished, the property and country names, the illness, the awakened thing, and the forbidden rite.
 
-Items have descriptions that may contain lore elements, and can have any sort of abilities, like teleporting to the location of another player, raising a stat, attacking with a stat other than brawn, duplicating another item in the same room, getting to move more than 1 room, making a room impassable, etc.
+Items have descriptions that may contain lore elements. Starting kits use only common items; rare items have a small chance to appear in room loot and may be earned from especially dangerous encounters. Rare finds include the Heartglass Reliquary, which blocks the next stat damage; Saint Orra’s Salt, which banishes the strongest monster in the room; and Cinderheart, which restores one point in each damaged stat (never above 6). These effects are one-use, and using them does not spend the player's queued turn action.
 
 
 Once at least 10 rooms have been discovered, and at least double the number of rooms as players have been discovered, every new room will cause a 10% chance for the Haunt to start. Possible Haunts include:
@@ -40,10 +42,25 @@ Haunt 1: They Not Like Us:
 Haunt 2: Don't You Know That You're Toxic?:
   One of the players becomes Infected, and is allowed to move two spaces instead of one. His goal will be to Attack every other player (a success will cause them to be Infected, rather than reducing their brawn). The other players must find the Cure, an item that allows a player to Attack an infected player, and if successful, remove the "infected" condition. The game ends when either all players are infected, or all are cured. Infected players cannot use items and automatically drop all of theirs when they become infected.
 
+Haunt 3: The Hollow Guest:
+  One player becomes the Guest in the Walls. The others have six turns to find the marked exit room and reach it; the Guest hunts them using ordinary attacks. The survivors win if they escape or defeat the Guest. The Guest wins if all survivors become ghosts or the six turns run out.
+
+Haunt 4: The House Remembers:
+  The players must revisit three memory-rooms within twelve rounds. Each player gets one action per round. Entering a marked room restores one piece of the family's story; visiting all three releases the dead. If all players become ghosts or time runs out first, the house keeps its secrets.
+
+The Haunt can begin only after at least 10 rooms are discovered and the number of discovered rooms is at least twice the player count. Each later room discovery has a 10% chance to begin it.
+Haunt types are dealt from a shuffled deck and are not repeated until every Haunt valid for the current player count has occurred; the deck carries over when the host restarts a game with the same group. With one player, the Toxic Haunt is a six-round cure quest rather than an automatic infection victory. Written notes, labels, inscriptions, and other quoted text in descriptions use quotation marks.
 
   
 Client-side Display: For each player, the display will center on the room that they are in, with space for up to 2 rooms on either side to be visible. Each explored room will have a visible name indicating which room it is and when a player mouses over it or taps on it it displays the room's description. There will be a button for each of the player's available options and a text box with a sort of "action log" that will display what every player does each round. Any other characters in nearby rooms will be visible.
 
-When a Haunt begins, a pop-up explains its rules and the player's role. When its win or loss condition is met, a summary pop-up reports the outcome and lets the host start a new game with the same players.
+The main status box at the bottom of the screen summarizes the house before the Haunt and the Haunt rules, player role, and progress after it begins. When its win or loss condition is met, a summary pop-up reports the outcome and lets the host start a new game with the same players.
+
+Story and living-house systems:
+The family story is a shared, player-authored Mad Lib. Additions include the family secret, the child's keepsake and promise, and the servant who witnessed the final night. Events let players expose or seal the physician's confession, keep or break the child's promise, and choose another player as a confidant. These decisions are remembered in the main status narrative and change later descriptions, protections, and Haunt setup.
+
+Rooms react to those choices: the nursery, infirmary, and sealed study gain different details depending on what the players did. A confidant bond can be split by Betrayal or turned into the first target of a Toxic or Hollow Guest Haunt. The House Remembers Haunt favors discovered rooms tied to the confession, promise, and witness. The house narrates discoveries and memories as it learns the players' footsteps, so its changing story reflects what the group has revealed and refused to say.
+
+Every endgame summary gathers the Mad-lib entries players supplied—names, place, year, illness, secret, promise, keepsake, witness, rite, and awakened thing—into the house's final testimony. Unfilled entries are omitted rather than shown as blanks.
 
 

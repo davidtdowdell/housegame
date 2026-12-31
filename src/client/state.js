@@ -3,7 +3,6 @@ import {
   renderCharacterSelection,
   renderLoreDialog,
   renderEventDialog,
-  renderHauntDialog,
   renderGameOverDialog,
 } from './render';
 
@@ -38,7 +37,6 @@ export function processGameUpdate(update) {
   startButton.classList.toggle('hidden', !update.me.isHost);
   renderLoreDialog(update.pendingLore);
   renderEventDialog(update.pendingEvent);
-  renderHauntDialog(update.haunt);
   renderGameOverDialog(update.gameOver, update.me.isHost);
   renderGame(update);
 }

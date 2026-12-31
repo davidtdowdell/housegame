@@ -19,6 +19,7 @@ class Player {
     this.pendingEvent = null;
     this.extraMove = false;
     this.attackBonus = 0;
+    this.warded = false;
   }
 
   setDirection(direction) {

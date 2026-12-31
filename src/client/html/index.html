@@ -45,6 +45,10 @@
       </aside>
       <section class="house-panel">
         <div id="room-board"></div>
+        <aside id="hover-description" class="hover-description" aria-live="polite" aria-atomic="true">
+          <h3 id="hover-description-title">Explore the house</h3>
+          <p id="hover-description-text">Hover over or focus a room, character, or creature to learn more.</p>
+        </aside>
         <div id="actions"></div>
       </section>
       <aside class="right-panel">
@@ -56,6 +60,10 @@
         </div>
       </aside>
     </main>
+    <section id="main-status-panel" aria-labelledby="main-status-title">
+      <h2 id="main-status-title">State of the House</h2>
+      <p id="main-status" aria-live="polite"></p>
+    </section>
   </div>
 
   <div id="disconnect-modal" class="hidden"><div><h2>Disconnected</h2><button id="reconnect-button">Reconnect</button></div></div>
@@ -73,14 +81,6 @@
       <h2 id="event-title"></h2>
       <p id="event-description"></p>
       <div id="event-choices"></div>
-    </section>
-  </div>
-  <div id="haunt-dialog" class="hidden lore-modal" role="dialog" aria-modal="true" aria-labelledby="haunt-title">
-    <section class="lore-dialog-content event-dialog-content">
-      <h2 id="haunt-title"></h2>
-      <p id="haunt-description"></p>
-      <p id="haunt-role" class="haunt-role"></p>
-      <button id="haunt-close" type="button">Enter the Haunt</button>
     </section>
   </div>
   <div id="game-over-dialog" class="hidden lore-modal" role="dialog" aria-modal="true" aria-labelledby="game-over-title">
