@@ -44,7 +44,11 @@
         <div id="inventory"></div>
       </aside>
       <section class="house-panel">
-        <div id="room-board"></div>
+        <div class="room-board-heading">
+          <h2>House map</h2>
+          <p>The gold-framed room is yours. Hover or focus rooms and portraits for details.</p>
+        </div>
+        <div id="room-board" role="group" aria-label="Rooms centered on your location"></div>
         <aside id="hover-description" class="hover-description" aria-live="polite" aria-atomic="true">
           <div class="hover-description-content">
             <img id="hover-description-portrait" class="hover-description-portrait hidden" alt="">
@@ -57,6 +61,10 @@
         <div id="actions"></div>
       </section>
       <aside class="right-panel">
+        <details id="player-roster-panel" class="player-roster-panel">
+          <summary>Players <span id="player-roster-count">0</span></summary>
+          <div id="player-roster"></div>
+        </details>
         <h3>Action log</h3>
         <div id="action-log"></div>
         <div id="chat-container">

@@ -155,6 +155,28 @@ describe('house game', () => {
       .toBe(character.portrait);
   });
 
+  it('includes readable locations for all ten players in roster data', () => {
+    const game = new Game('Test House', 'host');
+    const playerIds = ['host', ...Array.from({ length: 9 }, (_, index) => `player-${index}`)];
+    playerIds.forEach((id, index) => {
+      expect(game.addPlayer(socketFor(id), `Player ${index + 1}`)).toBe(true);
+    });
+    game.start();
+    const sanctuary = require('./data/rooms').find(room => room.id === 'saint-orra-sanctuary');
+    game.rooms['0,0'] = new Room(sanctuary, 0, 0);
+    game.lore.saintName = 'Aster';
+    Object.values(game.players).forEach(player => {
+      player.roomX = 0;
+      player.roomY = 0;
+    });
+
+    const update = game.createUpdate(game.players.host);
+
+    expect(update.players).toHaveLength(10);
+    expect(update.players.map(player => player.roomName))
+      .toEqual(Array(10).fill('Saint Aster’s Sanctuary'));
+  });
+
   it('prompts for every missing lore value and substitutes the entered text', () => {
     const game = new Game('Test House', 'host');
     const socket = socketFor('host');

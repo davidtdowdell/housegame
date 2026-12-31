@@ -116,6 +116,7 @@ function renderCharacterToken(player, isMe) {
     icon = `character-${player.character.id}`;
   }
   if (player.infected && !player.ghost) subtitle += ' · Infected';
+  if (player.team !== null) subtitle += ` · Team ${player.team + 1}`;
   const avatar = player.character && !player.ghost
     ? characterPortrait(player.character, 'character-token-avatar', '')
     : svgIcon('character-art.svg', icon, 'character-token-avatar');
@@ -135,7 +136,11 @@ function renderCharacterToken(player, isMe) {
   const conditionDescription = player.ghost
     ? ' This character is now a ghost.'
     : player.infected ? ' This character is infected.' : '';
-  const description = `${characterDescription} Brains ${player.stats.brains}, Brawn ${player.stats.brawn}, Booyah ${player.stats.booyah}.${conditionDescription}`;
+  const teamDescription = player.team !== null
+    ? ` This character is on Team ${player.team + 1}.`
+    : '';
+  const description =
+    `${characterDescription} Brains ${player.stats.brains}, Brawn ${player.stats.brawn}, Booyah ${player.stats.booyah}.${conditionDescription}${teamDescription}`;
   token.tabIndex = 0;
   token.setAttribute('aria-label', `${player.username}: ${description}`);
   token.setAttribute('aria-describedby', 'hover-description');
@@ -396,6 +401,25 @@ function renderGame(update) {
     inventory.appendChild(row);
   });
 
+  const rosterPanel = document.getElementById('player-roster-panel');
+  const roster = document.getElementById('player-roster');
+  document.getElementById('player-roster-count').textContent = `(${update.players.length})`;
+  roster.innerHTML = '';
+  update.players.forEach(other => {
+    const entry = el('div', 'player-roster-entry');
+    entry.appendChild(renderCharacterToken(other, other.id === player.id));
+    entry.appendChild(el('small', 'player-roster-location', other.roomName));
+    roster.appendChild(entry);
+  });
+  const resetRosterHover = () => setHoverDescription(
+    'Player roster',
+    'Open the roster or hover or focus a portrait to review a player.',
+  );
+  roster.onmouseleave = resetRosterHover;
+  roster.onfocusout = event => {
+    if (!roster.contains(event.relatedTarget)) resetRosterHover();
+  };
+
   const board = document.getElementById('room-board');
   board.innerHTML = '';
   board.onmouseleave = () => setHoverDescription(
@@ -412,6 +436,12 @@ function renderGame(update) {
   };
   const centerX = player.room.x;
   const centerY = player.room.y;
+  const occupiedRows = new Set(update.rooms.map(room => room.y - centerY + 3));
+  board.style.gridTemplateRows = Array.from({ length: 5 }, (_, index) => {
+    const row = index + 1;
+    if (row === 3) return centerY === null ? '12px' : 'minmax(230px, auto)';
+    return occupiedRows.has(row) ? 'minmax(96px, auto)' : '12px';
+  }).join(' ');
   update.rooms.forEach(room => {
     const tile = el('div', 'room-tile');
     tile.style.gridColumn = `${room.x - centerX + 3}`;
@@ -419,7 +449,15 @@ function renderGame(update) {
     tile.tabIndex = 0;
     tile.setAttribute('aria-label', `${room.name}. Hover or focus to read the description.`);
     tile.setAttribute('aria-describedby', 'hover-description');
-    if (room.x === centerX && room.y === centerY) tile.classList.add('current-room');
+    const isCurrentRoom = room.x === centerX && room.y === centerY;
+    tile.classList.add(isCurrentRoom ? 'current-room' : 'neighbor-room');
+    const roomPlayers = update.players.filter(
+      other => other.room.x === room.x && other.room.y === room.y,
+    );
+    const roomMonsters = room.monsters || [];
+    if (isCurrentRoom && roomPlayers.length + roomMonsters.length > 4) {
+      tile.classList.add('crowded-room');
+    }
     const illustration = el('div', 'room-art');
     illustration.setAttribute('aria-hidden', 'true');
     illustration.appendChild(svgIcon(
@@ -430,7 +468,7 @@ function renderGame(update) {
     ));
     tile.appendChild(illustration);
     tile.appendChild(el('strong', 'room-name', room.name));
-    tile.appendChild(el('small', 'room-hover-hint', 'Hover or focus for details'));
+    if (isCurrentRoom) tile.appendChild(el('small', 'room-current-label', 'You are here'));
     if (room.searchesRemaining !== undefined) {
       tile.appendChild(el(
         'small',
@@ -462,10 +500,22 @@ function renderGame(update) {
       });
       occupants.appendChild(token);
     };
-    update.players
-      .filter(other => other.room.x === room.x && other.room.y === room.y)
-      .forEach(other => addEntityToken(renderCharacterToken(other, other.id === player.id)));
-    (room.monsters || []).forEach(monster => addEntityToken(renderMonsterToken(monster)));
+    const visiblePlayers = isCurrentRoom ? roomPlayers : roomPlayers.slice(0, 4);
+    visiblePlayers.forEach(other => (
+      addEntityToken(renderCharacterToken(other, other.id === player.id))
+    ));
+    roomMonsters.forEach(monster => addEntityToken(renderMonsterToken(monster)));
+    const hiddenPlayerCount = roomPlayers.length - visiblePlayers.length;
+    if (hiddenPlayerCount) {
+      const morePlayers = button(`+${hiddenPlayerCount}`, () => {
+        rosterPanel.open = true;
+        rosterPanel.querySelector('summary').focus();
+      });
+      morePlayers.classList.add('room-occupant-overflow');
+      morePlayers.setAttribute('aria-label', `Show ${hiddenPlayerCount} more players in the roster`);
+      morePlayers.title = 'Open the player roster';
+      occupants.appendChild(morePlayers);
+    }
     if (occupants.childElementCount) tile.appendChild(occupants);
     tile.addEventListener('click', event => {
       if (event.target.closest('button, .character-token, .monster-token')) return;
@@ -526,7 +576,26 @@ function renderGame(update) {
     searchButton.disabled = !currentRoom || currentRoom.searchesRemaining <= 0;
     actions.appendChild(searchButton);
     actions.appendChild(button('Drop all', () => submitAction({ type: 'drop' })));
-    update.players.filter(other => other.id !== player.id && other.room.x === player.room.x && other.room.y === player.room.y).forEach(other => actions.appendChild(button(`Attack ${other.username}`, () => submitAction({ type: 'attack', targetId: other.id }))));
+    const attackTargets = update.players.filter(
+      other => other.id !== player.id &&
+        other.room.x === player.room.x && other.room.y === player.room.y,
+    );
+    if (attackTargets.length > 3) {
+      const attackGroup = el('details', 'action-choice-group');
+      attackGroup.appendChild(el('summary', '', `Attack a player (${attackTargets.length})`));
+      const targetList = el('div', 'action-choice-list');
+      attackTargets.forEach(other => targetList.appendChild(button(
+        `Attack ${other.username}`,
+        () => submitAction({ type: 'attack', targetId: other.id }),
+      )));
+      attackGroup.appendChild(targetList);
+      actions.appendChild(attackGroup);
+    } else {
+      attackTargets.forEach(other => actions.appendChild(button(
+        `Attack ${other.username}`,
+        () => submitAction({ type: 'attack', targetId: other.id }),
+      )));
+    }
   }
 
   const log = document.getElementById('action-log');

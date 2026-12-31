@@ -1466,16 +1466,25 @@ class Game {
         y: player.y,
       },
       rooms: this.serializeRoomView(player),
-      players: Object.values(this.players).map(other => ({
-        id: other.id,
-        username: other.username,
-        room: { x: other.roomX, y: other.roomY },
-        character: other.character,
-        stats: other.stats,
-        ghost: other.ghost,
-        infected: other.infected,
-        team: other.team,
-      })),
+      players: Object.values(this.players).map(other => {
+        const isInHouse = other.roomX !== null && other.roomY !== null;
+        const room = isInHouse ? this.rooms[`${other.roomX},${other.roomY}`] : null;
+        let roomName = 'Not in the house';
+        if (isInHouse) {
+          roomName = room ? this.describeLore(room.name) : 'Location unknown';
+        }
+        return {
+          id: other.id,
+          username: other.username,
+          room: { x: other.roomX, y: other.roomY },
+          roomName,
+          character: other.character,
+          stats: other.stats,
+          ghost: other.ghost,
+          infected: other.infected,
+          team: other.team,
+        };
+      }),
       lore: this.lore,
       pendingLore: player.pendingLore,
       pendingEvent: pendingEvent && ({
