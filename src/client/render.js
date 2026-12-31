@@ -29,9 +29,28 @@ function button(text, handler) {
   return node;
 }
 
-function setHoverDescription(title, description) {
+function setHoverDescription(title, description, portraitUrl) {
   document.getElementById('hover-description-title').textContent = title;
   document.getElementById('hover-description-text').textContent = description;
+  const portrait = document.getElementById('hover-description-portrait');
+  if (portraitUrl) {
+    portrait.src = portraitUrl;
+    portrait.alt = `${title} portrait`;
+    portrait.classList.remove('hidden');
+  } else {
+    portrait.removeAttribute('src');
+    portrait.alt = '';
+    portrait.classList.add('hidden');
+  }
+}
+
+function characterPortrait(character, className, alt = `${character.name} headshot`) {
+  const portrait = el('img', className);
+  portrait.src = character.portrait;
+  portrait.alt = alt;
+  portrait.loading = 'lazy';
+  portrait.decoding = 'async';
+  return portrait;
 }
 
 function svgIcon(sprite, symbol, className, viewBox = '0 0 64 64') {
@@ -97,7 +116,9 @@ function renderCharacterToken(player, isMe) {
     icon = `character-${player.character.id}`;
   }
   if (player.infected && !player.ghost) subtitle += ' · Infected';
-  const avatar = svgIcon('character-art.svg', icon, 'character-token-avatar');
+  const avatar = player.character && !player.ghost
+    ? characterPortrait(player.character, 'character-token-avatar', '')
+    : svgIcon('character-art.svg', icon, 'character-token-avatar');
   const details = el('span', 'character-token-details');
   details.appendChild(el('strong', '', `${player.username}${isMe ? ' (you)' : ''}`));
   details.appendChild(el(
@@ -119,13 +140,25 @@ function renderCharacterToken(player, isMe) {
   token.setAttribute('aria-label', `${player.username}: ${description}`);
   token.setAttribute('aria-describedby', 'hover-description');
   token.addEventListener('mouseenter', () => {
-    setHoverDescription(`${player.username}${isMe ? ' (you)' : ''} — ${subtitle}`, description);
+    setHoverDescription(
+      `${player.username}${isMe ? ' (you)' : ''} — ${subtitle}`,
+      description,
+      player.character && player.character.portrait,
+    );
   });
   token.addEventListener('focus', () => {
-    setHoverDescription(`${player.username}${isMe ? ' (you)' : ''} — ${subtitle}`, description);
+    setHoverDescription(
+      `${player.username}${isMe ? ' (you)' : ''} — ${subtitle}`,
+      description,
+      player.character && player.character.portrait,
+    );
   });
   token.addEventListener('click', () => {
-    setHoverDescription(`${player.username}${isMe ? ' (you)' : ''} — ${subtitle}`, description);
+    setHoverDescription(
+      `${player.username}${isMe ? ' (you)' : ''} — ${subtitle}`,
+      description,
+      player.character && player.character.portrait,
+    );
   });
   return token;
 }
@@ -182,11 +215,21 @@ function renderCharacterSelection(update) {
       selectedCharacterId = null;
       renderCharacterSelection(update);
     }));
-    itemChoices.appendChild(el(
-      'div',
-      'selection-character',
-      `${chosenCharacter.name} — Brains ${chosenCharacter.brains} | Brawn ${chosenCharacter.brawn} | Booyah ${chosenCharacter.booyah}`,
+    const selectedProfile = el('div', 'selection-character');
+    selectedProfile.appendChild(characterPortrait(
+      chosenCharacter,
+      'selected-character-portrait',
     ));
+    const selectedDetails = el('div', 'selected-character-copy');
+    selectedDetails.appendChild(el('strong', '', chosenCharacter.name));
+    selectedDetails.appendChild(el('p', 'character-choice-bio', chosenCharacter.description));
+    selectedDetails.appendChild(el(
+      'div',
+      '',
+      `Brains ${chosenCharacter.brains} | Brawn ${chosenCharacter.brawn} | Booyah ${chosenCharacter.booyah}`,
+    ));
+    selectedProfile.appendChild(selectedDetails);
+    itemChoices.appendChild(selectedProfile);
     update.itemOptions.forEach(item => {
       itemChoices.appendChild(button(`Start with ${item.name}`, () => {
         chooseCharacter(chosenCharacter.id, item.id);
@@ -197,13 +240,17 @@ function renderCharacterSelection(update) {
 
   instructions.textContent = 'First choose a character.';
   update.characterOptions.forEach(character => {
-    const card = el('div', 'choice-card');
-    card.appendChild(el('strong', '', character.name));
-    card.appendChild(el(
+    const card = el('div', 'choice-card character-choice-card');
+    card.appendChild(characterPortrait(character, 'character-choice-portrait'));
+    const details = el('div', 'character-choice-details');
+    details.appendChild(el('strong', '', character.name));
+    details.appendChild(el('p', 'character-choice-bio', character.description));
+    details.appendChild(el(
       'div',
       '',
       `Brains ${character.brains} | Brawn ${character.brawn} | Booyah ${character.booyah}`,
     ));
+    card.appendChild(details);
     card.appendChild(button('Choose this character', () => {
       selectedCharacterId = character.id;
       renderCharacterSelection(update);
@@ -322,6 +369,12 @@ function renderGame(update) {
     const conditions = [player.ghost && 'GHOST', player.infected && 'INFECTED', player.warded && 'WARDED', player.team !== null && `TEAM ${player.team + 1}`].filter(Boolean);
     stats.innerHTML = '';
     stats.appendChild(el('h3', '', player.character ? player.character.name : 'Choose a character'));
+    if (player.character) {
+      const profile = el('div', 'stats-character-profile');
+      profile.appendChild(characterPortrait(player.character, 'stats-character-portrait', ''));
+      profile.appendChild(el('p', 'stats-character-bio', player.character.description));
+      stats.appendChild(profile);
+    }
     stats.appendChild(el('div', '', `Username: ${player.username}`));
     stats.appendChild(el('div', '', `Brains ${player.stats.brains} | Brawn ${player.stats.brawn} | Booyah ${player.stats.booyah}`));
     stats.appendChild(el('div', 'conditions', conditions.join('  ')));

@@ -151,6 +151,8 @@ describe('house game', () => {
 
     expect(game.players.host.roomX).toBe(0);
     expect(game.players.host.roomY).toBe(0);
+    expect(game.createUpdate(game.players.host).me.character.portrait)
+      .toBe(character.portrait);
   });
 
   it('prompts for every missing lore value and substitutes the entered text', () => {
@@ -257,7 +259,7 @@ describe('house game', () => {
     expect(player.stats.brains).toBe(2);
   });
 
-  it('uses Saint Orra’s Salt to banish the strongest monster in the room', () => {
+  it('uses the named saint’s salt to banish the strongest monster in the room', () => {
     const game = new Game('Test House', 'host');
     const socket = socketFor('host');
     game.addPlayer(socket, 'Host');
@@ -265,9 +267,10 @@ describe('house game', () => {
     const player = game.players.host;
     player.roomX = 0;
     player.roomY = 0;
+    game.lore.saintName = 'Aster';
     player.items = [{
       id: 'saint-salt',
-      name: 'Saint Orra’s Salt',
+      name: 'Saint {saintName}’s Salt',
       description: 'A sachet of silver-threaded salt.',
       effect: 'banish_monster',
     }];
@@ -280,9 +283,10 @@ describe('house game', () => {
     expect(game.useItem(player, 'saint-salt')).toBe(true);
     expect(game.monsters.map(monster => monster.id)).toEqual(['near-weak', 'far']);
     expect(player.items).toHaveLength(0);
+    expect(game.actionLog[0]).toContain('Saint Aster’s Salt');
   });
 
-  it('keeps Saint Orra’s Salt if there is no monster in the player’s room', () => {
+  it('keeps the saint’s salt if there is no monster in the player’s room', () => {
     const game = new Game('Test House', 'host');
     const socket = socketFor('host');
     game.addPlayer(socket, 'Host');
@@ -292,7 +296,7 @@ describe('house game', () => {
     player.roomY = 0;
     player.items = [{
       id: 'saint-salt',
-      name: 'Saint Orra’s Salt',
+      name: 'Saint {saintName}’s Salt',
       description: 'A sachet of silver-threaded salt.',
       effect: 'banish_monster',
     }];
@@ -566,7 +570,7 @@ describe('house game', () => {
     expect(player.ghost).toBe(false);
   });
 
-  it('prevents monster attacks from damaging players in Saint Orra’s Sanctuary', () => {
+  it('prevents monster attacks from damaging players in the saint’s sanctuary', () => {
     const game = new Game('Test House', 'host');
     game.addPlayer(socketFor('host'), 'Host');
     game.start();
@@ -590,6 +594,41 @@ describe('house game', () => {
     expect(player.stats.brawn).toBe(3);
     expect(player.warded).toBe(true);
     expect(game.createUpdate(player).rooms.find(room => room.monsterSafe)).toBeDefined();
+  });
+
+  it('prompts for the saint’s name in the sanctuary and uses it for the warding salt', () => {
+    const game = new Game('Test House', 'host');
+    const socket = socketFor('host');
+    game.addPlayer(socket, 'Host');
+    game.start();
+    const player = game.players.host;
+    const roomDefinitions = require('./data/rooms');
+    const sanctuary = roomDefinitions.find(room => room.id === 'saint-orra-sanctuary');
+    player.roomX = 0;
+    player.roomY = 0;
+    game.rooms['0,0'].doors = ['east'];
+    jest.spyOn(Math, 'random')
+      .mockReturnValueOnce((roomDefinitions.indexOf(sanctuary) + 0.5) / roomDefinitions.length)
+      .mockReturnValue(0.99);
+
+    game.movePlayer(player, 'east');
+
+    expect(player.pendingLore.key).toBe('saintName');
+    expect(game.submitLore(socket, 'saintName', 'Orra')).toBe(true);
+    const discoveredSanctuary = game.createUpdate(player).rooms
+      .find(room => room.id === sanctuary.id);
+    expect(discoveredSanctuary.name).toBe('Saint Orra’s Sanctuary');
+    expect(discoveredSanctuary.description).toContain('Saint Orra as its guardian');
+
+    player.items = [{ ...require('./data/items').find(item => item.id === 'saint-salt') }];
+    expect(game.createUpdate(player).me.items[0].name).toBe('Saint Orra’s Salt');
+
+    game.monsters.push(new Monster('sanctuary-monster', {
+      name: 'The Stag',
+      stats: { brains: 2, brawn: 4, booyah: 3 },
+    }, 1, 0));
+    expect(game.useItem(player, 'saint-salt')).toBe(true);
+    expect(game.actionLog[0]).toContain('Saint Orra’s Salt');
   });
 
   it('lets a skittish monster retreat after being attacked', () => {

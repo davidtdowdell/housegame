@@ -74,12 +74,12 @@ module.exports = [
   },
   {
     id: 'saint-salt',
-    name: 'Saint Orra’s Salt',
-    description: 'A silver-threaded sachet that crackles when a monster draws near.',
+    name: 'Saint {saintName}’s Salt',
+    description: 'A silver-threaded sachet, blessed in Saint {saintName}’s name, that crackles when a monster draws near.',
     effect: 'banish_monster',
     effectDescription: 'Use in a room with a monster to banish its strongest resident. One use.',
     rarity: 'rare',
-    lore: null,
+    lore: 'saintName',
   },
   {
     id: 'cinderheart',

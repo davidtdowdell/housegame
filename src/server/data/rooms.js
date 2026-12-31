@@ -22,7 +22,7 @@ module.exports = [
     ],
   },
   { id: 'chapel', name: 'Family Chapel', description: 'A prayer is carved into the altar: “Forgive {ownerName} for what was done here.”', doors: ['north', 'south', 'west'], lore: 'ownerName' },
-  { id: 'saint-orra-sanctuary', name: 'Saint Orra’s Sanctuary', description: 'A circle of salt-white stone surrounds the altar. The monsters stop at its threshold; here, their attacks cannot harm you.', doors: ['north', 'east', 'south', 'west'], lore: null, monsterSafe: true },
+  { id: 'saint-orra-sanctuary', name: 'Saint {saintName}’s Sanctuary', description: 'A circle of salt-white stone surrounds the altar, whose inscription names Saint {saintName} as its guardian. Monsters stop at its threshold; here, their attacks cannot harm you.', doors: ['north', 'east', 'south', 'west'], lore: 'saintName', monsterSafe: true },
   { id: 'warming-room', name: 'The Warming Room', description: 'A low fire waits beneath a row of empty chairs. On the mantel, someone carved: “Take only the strength you brought.” Rest here to recover 1 Brawn per round, up to your character’s starting Brawn.', doors: ['north', 'east', 'south', 'west'], lore: null, brawnRest: true },
   { id: 'ballroom', name: 'Moonlit Ballroom', description: 'An unseen orchestra repeats the waltz played on the night the family vanished.', doors: ['north', 'east', 'west'], lore: null },
   { id: 'attic', name: 'The Crowded Attic', description: 'A trunk holds {familyMember}’s letters, all dated after the child disappeared. One reads, “I am still here.”', doors: ['north', 'east', 'south'], lore: 'familyMember' },

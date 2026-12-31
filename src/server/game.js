@@ -901,7 +901,10 @@ class Game {
     if (!player.items.length) return;
     const room = this.rooms[`${player.roomX},${player.roomY}`];
     player.items.forEach(item => room.items.push({ ...item }));
-    this.log(`${player.username} dropped ${player.items.map(item => item.name).join(', ')}.`);
+    const itemNames = player.items
+      .map(item => this.describeLore(item.name))
+      .join(', ');
+    this.log(`${player.username} dropped ${itemNames}.`);
     player.items = [];
   }
 
@@ -978,7 +981,7 @@ class Game {
         (first, second) => second.stats.brawn - first.stats.brawn,
       )[0];
       this.monsters = this.monsters.filter(value => value.id !== monster.id);
-      this.log(`${player.username} scattered ${monster.name} with Saint Orra's Salt.`);
+      this.log(`${player.username} scattered ${monster.name} with ${this.describeLore(item.name)}.`);
     } else if (item.effect === 'restore_stats') {
       const restored = Object.keys(player.stats).filter(stat => player.stats[stat] < 6);
       if (!restored.length) {
@@ -1260,6 +1263,7 @@ class Game {
       get('ownerName') && `the owner, ${get('ownerName')}`,
       get('familyMember') && `the missing child, ${get('familyMember')}`,
       get('familySurname') && `the ${get('familySurname')} family`,
+      get('saintName') && `Saint ${get('saintName')}`,
     ].filter(Boolean);
     if (names.length) fragments.push(`The house spoke these names back: ${names.join('; ')}.`);
 
@@ -1346,7 +1350,9 @@ class Game {
     if (outcome.type === 'damage') return `-${outcome.amount} ${outcome.stat}.`;
     if (outcome.type === 'item') {
       const item = items.find(value => value.id === outcome.itemId);
-      return item ? `${item.name} (${item.effectDescription})` : 'Find an item.';
+      return item
+        ? `${this.describeLore(item.name)} (${item.effectDescription})`
+        : 'Find an item.';
     }
     if (outcome.type === 'open_door') return 'Open a new passage, or gain a shortcut if none remain.';
     if (outcome.type === 'extra_move') return 'Move twice on your next move action.';

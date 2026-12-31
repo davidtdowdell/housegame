@@ -1,7 +1,8 @@
 module.exports = [
   {
     id: 'professor',
-    name: 'Professor Vale',
+    name: 'Professor Nate Vale',
+    portrait: '/assets/characters/professor.jpg',
     description: 'An archivist who can read a family secret in the shape of a stain.',
     brains: 5,
     brawn: 2,
@@ -9,7 +10,8 @@ module.exports = [
   },
   {
     id: 'explorer',
-    name: 'Rhea Flint',
+    name: 'David Flint',
+    portrait: '/assets/characters/explorer.jpg',
     description: 'A fearless climber who trusts a cracked stair more than a locked door.',
     brains: 3,
     brawn: 5,
@@ -17,7 +19,8 @@ module.exports = [
   },
   {
     id: 'journalist',
-    name: 'Nora Graves',
+    name: 'Justice Graves',
+    portrait: '/assets/characters/journalist.jpg',
     description: 'A reporter chasing the story the house has tried hardest to bury.',
     brains: 4,
     brawn: 2,
@@ -25,7 +28,8 @@ module.exports = [
   },
   {
     id: 'heir',
-    name: 'Theo Ash',
+    name: 'Ben Ash',
+    portrait: '/assets/characters/heir.jpg',
     description: 'The last living heir, carrying a surname the portraits still recognize.',
     brains: 2,
     brawn: 3,
@@ -33,7 +37,8 @@ module.exports = [
   },
   {
     id: 'doctor',
-    name: 'Dr. Lark',
+    name: 'Dr. Connor Lark',
+    portrait: '/assets/characters/doctor.jpg',
     description: 'A physician determined to separate the family’s illness from its curse.',
     brains: 5,
     brawn: 3,
@@ -41,7 +46,8 @@ module.exports = [
   },
   {
     id: 'gardener',
-    name: 'Silas Moss',
+    name: 'Mitchell Moss',
+    portrait: '/assets/characters/gardener.jpg',
     description: 'A groundskeeper who knows which roots are growing toward the house.',
     brains: 2,
     brawn: 5,
