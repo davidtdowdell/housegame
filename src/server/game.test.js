@@ -8,6 +8,19 @@ function socketFor(id) {
   return { id, emit: jest.fn() };
 }
 
+function addLinearRooms(game, lastX, roomDefinitions = {}) {
+  game.rooms['0,0'].doors = ['east'];
+  for (let x = 1; x <= lastX; x += 1) {
+    const definition = roomDefinitions[x] || {
+      id: `room-${x}`,
+      name: `Room ${x}`,
+      description: '',
+    };
+    const doors = x === lastX ? ['west'] : ['west', 'east'];
+    game.rooms[`${x},0`] = new Room({ ...definition, doors }, x, 0);
+  }
+}
+
 describe('house game', () => {
   afterEach(() => {
     jest.clearAllTimers();
@@ -444,6 +457,7 @@ describe('house game', () => {
     expect(game.monsters[0].y).toBe(0);
     expect(player.pendingEvent).toBeNull();
     expect(game.createUpdate(player).rooms[0].monsters).toHaveLength(1);
+    expect(game.createUpdate(player).rooms[0].monsters[0].kind).toBe(discovery.id);
   });
 
   it('moves a monster through connected rooms to pursue and attack a player', () => {
@@ -848,7 +862,7 @@ describe('house game', () => {
       exitRoom: '1,0',
       exitRoomName: 'Exit Hall',
       startRound: 0,
-      turnsToEscape: 6,
+      roundsToEscape: 6,
     };
 
     const update = game.createUpdate(game.players.survivor);
@@ -857,6 +871,32 @@ describe('house game', () => {
     expect(update.haunt.guestId).toBeUndefined();
     expect(update.haunt.roleDescription).toContain('Escape to Exit Hall');
     expect(game.gameOver.title).toBe('The guests escaped');
+  });
+
+  it('gives the Hollow Guest Haunt enough rounds to reach its farthest exit', () => {
+    const game = new Game('Test House', 'host');
+    game.addPlayer(socketFor('host'), 'Host');
+    game.addPlayer(socketFor('survivor'), 'Survivor');
+    game.start();
+    addLinearRooms(game, 14);
+    game.players.host.roomX = 0;
+    game.players.host.roomY = 0;
+    game.players.survivor.roomX = 1;
+    game.players.survivor.roomY = 0;
+    game.hauntDeck = ['hollow_guest'];
+    game.hauntDeckMode = 'betrayal|toxic|hollow_guest|house_remembers';
+    jest.spyOn(Math, 'random')
+      .mockReturnValueOnce(0)
+      .mockReturnValueOnce(0)
+      .mockReturnValueOnce(0.99);
+
+    game.checkHauntStart();
+
+    expect(game.haunt.exitRoom).toBe('14,0');
+    expect(game.haunt.roundsToEscape).toBeGreaterThanOrEqual(14);
+    expect(game.haunt.description).toContain('The marked room is the only door');
+    expect(game.createUpdate(game.players.survivor).haunt.roleDescription)
+      .toContain('within 14 rounds');
   });
 
   it('ends The House Remembers after the players revisit every memory room', () => {
@@ -891,7 +931,7 @@ describe('house game', () => {
     expect(game.gameOver.title).toBe('The story is complete');
   });
 
-  it('gives The House Remembers twelve full rounds regardless of player count', () => {
+  it('gives The House Remembers at least twelve full rounds regardless of player count', () => {
     const game = new Game('Test House', 'host');
     game.addPlayer(socketFor('host'), 'Host');
     game.addPlayer(socketFor('guest'), 'Guest');
@@ -925,6 +965,30 @@ describe('house game', () => {
 
     expect(game.round).toBe(12);
     expect(game.gameOver.title).toBe('The house swallows the story');
+  });
+
+  it('extends The House Remembers for a long route between its memory-rooms', () => {
+    const game = new Game('Test House', 'host');
+    game.addPlayer(socketFor('host'), 'Host');
+    game.start();
+    addLinearRooms(game, 14, {
+      12: { id: 'infirmary', name: 'Infirmary' },
+      13: { id: 'sealed-study', name: 'Sealed Study' },
+      14: { id: 'nursery', name: 'Nursery' },
+    });
+    game.players.host.roomX = 0;
+    game.players.host.roomY = 0;
+    game.storyChoices.medicalTruth = 'exposed';
+    game.storyChoices.childPromise = 'kept';
+    game.hauntDeck = ['house_remembers'];
+    game.hauntDeckMode = 'toxic|house_remembers';
+    jest.spyOn(Math, 'random').mockReturnValue(0);
+
+    game.checkHauntStart();
+
+    expect(game.haunt.memoryRooms).toEqual(['12,0', '13,0', '14,0']);
+    expect(game.haunt.roundsToRemember).toBeGreaterThanOrEqual(15);
+    expect(game.haunt.description).toContain('within 15 rounds');
   });
 
   it('uses a Cure on a successful attack against an infected player', () => {

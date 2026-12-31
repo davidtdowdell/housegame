@@ -34,22 +34,70 @@ function setHoverDescription(title, description) {
   document.getElementById('hover-description-text').textContent = description;
 }
 
+function svgIcon(sprite, symbol, className, viewBox = '0 0 64 64') {
+  const namespace = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(namespace, 'svg');
+  svg.setAttribute('class', className);
+  svg.setAttribute('viewBox', viewBox);
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS(namespace, 'use');
+  use.setAttribute('href', `/assets/${sprite}#${symbol}`);
+  svg.appendChild(use);
+  return svg;
+}
+
+function roomArtFor(roomId) {
+  const art = {
+    'waking-room': 'room-waking',
+    gallery: 'room-gallery',
+    'portrait-vault': 'room-gallery',
+    library: 'room-library',
+    'flooded-archive': 'room-archive',
+    kitchen: 'room-kitchen',
+    'servants-kitchen': 'room-kitchen',
+    nursery: 'room-nursery',
+    'memory-room': 'room-memory',
+    chapel: 'room-chapel',
+    'chapel-crypt': 'room-chapel',
+    'saint-orra-sanctuary': 'room-sanctuary',
+    'warming-room': 'room-hearth',
+    ballroom: 'room-ballroom',
+    'music-room': 'room-music',
+    attic: 'room-attic',
+    bedroom: 'room-bedroom',
+    'sealed-study': 'room-bedroom',
+    cellar: 'room-cellar',
+    'root-cellar': 'room-cellar',
+    dungeon: 'room-laboratory',
+    'west-wing': 'room-ruin',
+    conservatory: 'room-garden',
+    'winter-garden': 'room-garden',
+    observatory: 'room-observatory',
+    'observatory-stairs': 'room-observatory',
+    'bell-tower': 'room-bell',
+    'servants-hall': 'room-servants',
+    'witness-room': 'room-servants',
+    'map-room': 'room-map',
+    'well-room': 'room-well',
+    'echo-gallery': 'room-passage',
+    threshold: 'room-threshold',
+    'red-parlor': 'room-parlor',
+  };
+  return art[roomId] || 'room-generic';
+}
+
 function renderCharacterToken(player, isMe) {
   const token = el('div', `character-token${player.ghost ? ' is-ghost' : ''}`);
-  let avatarLabel = '?';
   let subtitle = `${player.character ? player.character.name : 'Unchosen'}`;
+  let icon = 'character-unknown';
   if (player.ghost) {
-    avatarLabel = 'G';
     subtitle = 'Ghost';
+    icon = 'character-ghost';
   } else if (player.character) {
-    avatarLabel = player.character.name.slice(0, 2).toUpperCase();
+    icon = `character-${player.character.id}`;
   }
   if (player.infected && !player.ghost) subtitle += ' · Infected';
-  const avatar = el(
-    'span',
-    'character-token-avatar',
-    avatarLabel,
-  );
+  const avatar = svgIcon('character-art.svg', icon, 'character-token-avatar');
   const details = el('span', 'character-token-details');
   details.appendChild(el('strong', '', `${player.username}${isMe ? ' (you)' : ''}`));
   details.appendChild(el(
@@ -84,7 +132,11 @@ function renderCharacterToken(player, isMe) {
 
 function renderMonsterToken(monster) {
   const token = el('div', 'monster-token');
-  const avatar = el('span', 'monster-token-avatar', '!');
+  const avatar = svgIcon(
+    'character-art.svg',
+    `monster-${monster.kind || 'generic'}`,
+    'monster-token-avatar',
+  );
   const details = el('span', 'monster-token-details');
   details.appendChild(el('strong', '', monster.name));
   details.appendChild(el('small', '', `Brawn ${monster.stats.brawn}`));
@@ -315,6 +367,15 @@ function renderGame(update) {
     tile.setAttribute('aria-label', `${room.name}. Hover or focus to read the description.`);
     tile.setAttribute('aria-describedby', 'hover-description');
     if (room.x === centerX && room.y === centerY) tile.classList.add('current-room');
+    const illustration = el('div', 'room-art');
+    illustration.setAttribute('aria-hidden', 'true');
+    illustration.appendChild(svgIcon(
+      'room-art.svg',
+      roomArtFor(room.id),
+      'room-art-image',
+      '0 0 240 140',
+    ));
+    tile.appendChild(illustration);
     tile.appendChild(el('strong', 'room-name', room.name));
     tile.appendChild(el('small', 'room-hover-hint', 'Hover or focus for details'));
     if (room.searchesRemaining !== undefined) {

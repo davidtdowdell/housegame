@@ -1,0 +1,278 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140">
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#27343a"/>
+      <stop offset="1" stop-color="#11191e"/>
+    </linearGradient>
+    <linearGradient id="floor" x2="0" y2="1">
+      <stop stop-color="#332b28"/>
+      <stop offset="1" stop-color="#171718"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#879a8d"/>
+      <stop offset=".48" stop-color="#434d52"/>
+      <stop offset="1" stop-color="#181c23"/>
+    </linearGradient>
+    <linearGradient id="fire" x2="0" y2="1">
+      <stop stop-color="#ffd98a"/>
+      <stop offset=".55" stop-color="#d77b46"/>
+      <stop offset="1" stop-color="#5e302d"/>
+    </linearGradient>
+    <linearGradient id="blue-glow" x2="0" y2="1">
+      <stop stop-color="#9dc4ca"/>
+      <stop offset="1" stop-color="#547986"/>
+    </linearGradient>
+    <linearGradient id="red-glow" x2="0" y2="1">
+      <stop stop-color="#d88d79"/>
+      <stop offset="1" stop-color="#673d43"/>
+    </linearGradient>
+    <radialGradient id="moon">
+      <stop stop-color="#fff1ca"/>
+      <stop offset="1" stop-color="#c8b27e"/>
+    </radialGradient>
+  </defs>
+  <symbol id="room-shell" viewBox="0 0 240 140">
+    <rect width="240" height="140" fill="url(#wall)"/>
+    <path d="M0 104h240v36H0z" fill="url(#floor)"/>
+    <path d="M0 103h240M18 0v103m204-103v103M28 14h184M28 96h184" fill="none" stroke="#a08a63" stroke-opacity=".32" stroke-width="2"/>
+    <path d="M0 109h240M34 140l50-36m32 36 20-36m20 36 28-36m22 36 15-36" fill="none" stroke="#a08a63" stroke-opacity=".18" stroke-width="1"/>
+    <path d="M5 8h8v8H5zm222 0h8v8h-8z" fill="#d6bd80" opacity=".45"/>
+  </symbol>
+  <symbol id="room-waking" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M84 31h72v65H84z" fill="#151c20" stroke="#b89f69" stroke-width="3"/>
+    <path d="M120 31v65M84 63h72" stroke="#b89f69" stroke-opacity=".65" stroke-width="2"/>
+    <circle cx="120" cy="65" r="13" fill="url(#moon)" opacity=".8"/>
+    <path d="M72 105h96l-12-12H84z" fill="#51433c" stroke="#a98d5f" stroke-width="2"/>
+    <path d="M92 93V78m56 15V78" stroke="#c6aa72" stroke-width="2"/>
+  </symbol>
+  <symbol id="room-gallery" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M26 24h50v59H26zm82-7h53v66h-53zm83 10h25v55h-25z" fill="#4e3933" stroke="#c5a76c" stroke-width="4"/>
+    <path d="M33 31h36v42H33zm83 0h37v48h-37zm79 8h11v31h-11z" fill="url(#glass)"/>
+    <ellipse cx="51" cy="46" rx="9" ry="12" fill="#c4a68a"/>
+    <path d="M37 68q14-22 28 0z" fill="#29343c"/>
+    <ellipse cx="134" cy="45" rx="10" ry="12" fill="#b9a393"/>
+    <path d="M119 74q15-24 30 0z" fill="#6d554b"/>
+    <path d="M88 104h64l-8-15H96z" fill="#463a34" stroke="#a98d5f" stroke-width="2"/>
+  </symbol>
+  <symbol id="room-library" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M24 22h192v70H24z" fill="#201c1c" stroke="#947b53" stroke-width="3"/>
+    <path d="M24 47h192M24 70h192" stroke="#947b53" stroke-width="3"/>
+    <path d="M34 25v19h12V25zm18 0v19h9V25zm16 0v19h15V25zm22 0v19h10V25zm16 0v19h14V25zm22 0v19h10V25zm16 0v19h15V25zm23 0v19h11V25z" fill="#aa6650"/>
+    <path d="M34 50v17h14V50zm19 0v17h9V50zm16 0v17h13V50zm22 0v17h10V50zm17 0v17h17V50zm23 0v17h9V50zm17 0v17h15V50zm22 0v17h12V50z" fill="#6f8978"/>
+    <path d="M34 73v16h11V73zm16 0v16h17V73zm23 0v16h9V73zm16 0v16h15V73zm22 0v16h10V73zm17 0v16h15V73zm22 0v16h10V73zm17 0v16h16V73z" fill="#9a8054"/>
+    <path d="M88 106h64l-6-13H94z" fill="#4a3730" stroke="#b69b67" stroke-width="2"/>
+  </symbol>
+  <symbol id="room-kitchen" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M29 31h52v48H29zm130-8h50v56h-50z" fill="#282a27" stroke="#a68a5a" stroke-width="3"/>
+    <path d="M35 38h40M35 50h40M35 62h40M167 33h36v14h-36zm0 21h36v16h-36z" stroke="#d1b37a" stroke-opacity=".7" stroke-width="2"/>
+    <path d="M90 66h61v35H90z" fill="#6f5743" stroke="#c0a36b" stroke-width="3"/>
+    <path d="M98 75h45v19H98z" fill="#242426" stroke="#b38d60" stroke-width="2"/>
+    <path d="M106 89q8-20 16 0 7-13 13 0" fill="none" stroke="url(#fire)" stroke-width="4"/>
+    <path d="M108 25v20m-10-13h20m30-12v25m-10-14h20" stroke="#c0a36b" stroke-width="3"/>
+  </symbol>
+  <symbol id="room-nursery" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <circle cx="185" cy="34" r="17" fill="url(#moon)" opacity=".9"/>
+    <path d="M174 35q11-13 22 0" fill="none" stroke="#6e7880" stroke-width="3"/>
+    <path d="M39 52h106v43H39z" fill="#45383a" stroke="#c49c76" stroke-width="3"/>
+    <path d="M47 58v34m18-34v34m19-34v34m19-34v34m19-34v34m18-34v34" stroke="#c49c76" stroke-width="3"/>
+    <path d="M31 96h122m-108 0v11m94-11v11" stroke="#c49c76" stroke-width="3"/>
+    <path d="M52 75q16-18 32 0v14H52z" fill="#8f6964"/>
+    <path d="M190 76q20 8 0 18m-6-18q-17 8 0 18" fill="none" stroke="#a98d5f" stroke-width="3"/>
+  </symbol>
+  <symbol id="room-chapel" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M86 16h68v64H86z" fill="#21242a" stroke="#c5a96e" stroke-width="4"/>
+    <path d="M120 17v62M87 48h66" stroke="#c5a96e" stroke-width="3"/>
+    <path d="M91 22h26v22H91zm32 0h26v22h-26zM91 53h26v22H91zm32 0h26v22h-26z" fill="url(#blue-glow)"/>
+    <path d="M72 104h96v-12H72z" fill="#564338" stroke="#bf9f68" stroke-width="3"/>
+    <path d="M103 92V78h34v14m-17-44v24m-8-15h16" fill="none" stroke="#e6d09a" stroke-width="3"/>
+    <circle cx="120" cy="18" r="5" fill="#f4d68f"/>
+  </symbol>
+  <symbol id="room-sanctuary" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <circle cx="120" cy="63" r="40" fill="none" stroke="#d8c28d" stroke-opacity=".75" stroke-width="3"/>
+    <circle cx="120" cy="63" r="30" fill="none" stroke="#a7c7b6" stroke-opacity=".75" stroke-width="2"/>
+    <path d="M120 31v64m-26-32h52m-44-22 36 44m0-44L102 85" stroke="#dbcb9e" stroke-opacity=".55" stroke-width="2"/>
+    <path d="M104 103h32l-5-25h-22z" fill="#d8c28d" opacity=".8"/>
+    <path d="M114 78h12V50h-12z" fill="#d8c28d"/>
+    <circle cx="120" cy="45" r="7" fill="url(#moon)"/>
+  </symbol>
+  <symbol id="room-hearth" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M82 50h76v51H82z" fill="#242221" stroke="#b09061" stroke-width="4"/>
+    <path d="M87 95q-5-25 15-34 0 15 8 18-3-21 16-31 3 20 14 27 11 8 2 20z" fill="url(#fire)"/>
+    <path d="M65 105h110m-97 0v13m84-13v13" stroke="#997653" stroke-width="4"/>
+    <path d="M32 60h30v35H32zm146 0h30v35h-30z" fill="#392e29" stroke="#a98d5f" stroke-width="3"/>
+    <path d="M39 95v15m17-15v15m129-15v15m17-15v15" stroke="#a98d5f" stroke-width="3"/>
+    <circle cx="120" cy="23" r="3" fill="#f4d68f"/>
+  </symbol>
+  <symbol id="room-ballroom" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M30 25h42v56H30zm138 0h42v56h-42z" fill="url(#glass)" stroke="#b89e6c" stroke-width="3"/>
+    <path d="M51 25v56m138-56v56" stroke="#b89e6c" stroke-width="2"/>
+    <path d="M120 16v29m-24-18 24 18 24-18m-39 30h30m-24 0v15m18-15v15" fill="none" stroke="#d5bb7b" stroke-width="3"/>
+    <circle cx="120" cy="48" r="7" fill="#f4d68f"/>
+    <path d="M74 103q46-21 92 0m-74 8q28-14 56 0" fill="none" stroke="#b08a5b" stroke-opacity=".75" stroke-width="3"/>
+    <path d="M45 101h16m118 0h16" stroke="#d4bd83" stroke-width="2"/>
+  </symbol>
+  <symbol id="room-attic" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M20 57 120 13l100 44" fill="none" stroke="#8f7858" stroke-width="4"/>
+    <path d="M56 40 120 15l64 27M74 103V56m92 47V56" stroke="#7b684e" stroke-width="3"/>
+    <path d="M63 74h114v31H63z" fill="#4b3730" stroke="#b08d5f" stroke-width="3"/>
+    <path d="M70 74q50-28 100 0m-99 0h98" fill="#70513e" stroke="#b08d5f" stroke-width="3"/>
+    <path d="M32 42q10 9 0 18m8-14q-14 8 0 16m169-27q-9 9 0 18" fill="none" stroke="#a6a095" stroke-width="2"/>
+    <circle cx="120" cy="68" r="2" fill="#e3cb94"/>
+  </symbol>
+  <symbol id="room-cellar" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M26 67q0-43 38-43t38 43v37H26zm112 0q0-43 38-43t38 43v37h-76z" fill="#29272a" stroke="#8e775a" stroke-width="4"/>
+    <path d="M42 70h45m-45 10h45m-45 10h45m70-20h45m-45 10h45m-45 10h45" stroke="#66564a" stroke-width="3"/>
+    <path d="M0 106q25-8 48 0t48 0 48 0 48 0 48 0v34H0z" fill="#3d6870" opacity=".72"/>
+    <path d="M13 117q16-7 32 0m48 6q16-7 32 0m48-6q16-7 32 0" fill="none" stroke="#8bb4ae" stroke-width="2"/>
+  </symbol>
+  <symbol id="room-garden" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M30 99V32l44-17 43 17v67m18 0V32l39-16 37 16v67" fill="#23363a" stroke="#96b2a1" stroke-width="3"/>
+    <path d="M74 16v83m82-83v83M30 52h87m18 0h76" stroke="#96b2a1" stroke-opacity=".6" stroke-width="2"/>
+    <path d="M34 98q18-42 34 0 18-55 34 0m44 0q18-42 34 0 18-55 34 0" fill="none" stroke="#6e9978" stroke-width="5"/>
+    <circle cx="65" cy="61" r="7" fill="#d4a777"/>
+    <circle cx="174" cy="51" r="8" fill="#c27b75"/>
+    <path d="M15 105h210" stroke="#c2a76e" stroke-width="3"/>
+  </symbol>
+  <symbol id="room-observatory" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <circle cx="120" cy="55" r="36" fill="#141e2a" stroke="#c3a972" stroke-width="3"/>
+    <circle cx="120" cy="55" r="24" fill="none" stroke="#829aa3" stroke-width="2"/>
+    <path d="M120 20v70m-35-35h70m-60-25 50 50m0-50-50 50" stroke="#8499a2" stroke-opacity=".65" stroke-width="1.5"/>
+    <circle cx="105" cy="42" r="2" fill="#fff0c4"/>
+    <circle cx="136" cy="50" r="2" fill="#fff0c4"/>
+    <circle cx="110" cy="68" r="2" fill="#fff0c4"/>
+    <path d="m48 101 63-23 13 10-62 24z" fill="#7c6950" stroke="#d0b777" stroke-width="3"/>
+    <path d="m60 110-10 9m59-40 10-14" stroke="#d0b777" stroke-width="4"/>
+  </symbol>
+  <symbol id="room-bedroom" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M33 40h53v42H33z" fill="url(#glass)" stroke="#b89d6a" stroke-width="3"/>
+    <path d="M59 40v42m-26-21h53" stroke="#b89d6a" stroke-width="2"/>
+    <path d="M62 77h118v29H62z" fill="#55413e" stroke="#bb9d70" stroke-width="3"/>
+    <path d="M70 72h35v18H70z" fill="#d5c4a3"/>
+    <path d="M108 80h64v24h-64z" fill="#6b4a4b"/>
+    <path d="M61 106v11m117-11v11m-104 0h92" stroke="#b89d6a" stroke-width="3"/>
+    <path d="M194 35v66m-12-66h24m-24 0 24 12" stroke="#d0b777" stroke-width="3"/>
+  </symbol>
+  <symbol id="room-laboratory" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M38 72h164v31H38z" fill="#39322c" stroke="#b39463" stroke-width="3"/>
+    <path d="M53 71V42h22v29m-17-29v-9m12 9v-9m78 38V39h25v32" fill="none" stroke="#c3aa79" stroke-width="3"/>
+    <path d="M53 43h22v23H53z" fill="#6d9a9a" opacity=".8"/>
+    <path d="M155 40h25v24h-25z" fill="#995d5e" opacity=".75"/>
+    <path d="M101 68V43h26v25m-21-25v-9h16v9" fill="#4f8190" stroke="#c3aa79" stroke-width="3"/>
+    <path d="M104 57h20v9h-20z" fill="#c3d7aa"/>
+    <circle cx="116" cy="21" r="11" fill="none" stroke="#c49e6c" stroke-width="3"/>
+    <path d="M116 9v24m-12-12h24" stroke="#c49e6c" stroke-width="2"/>
+  </symbol>
+  <symbol id="room-servants" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M21 24h65v77H21zm133 0h65v77h-65z" fill="#211e1e" stroke="#947b53" stroke-width="3"/>
+    <path d="M37 25v76m32-76v76m-34-51h48m-48 26h48m70-51v76m32-76v76m-33-51h49m-49 26h49" stroke="#947b53" stroke-width="2"/>
+    <path d="M92 40h56v65H92z" fill="#392e2a" stroke="#c5a66c" stroke-width="3"/>
+    <path d="M105 51h30v42h-30z" fill="#20272a" stroke="#b69461" stroke-width="2"/>
+    <circle cx="130" cy="73" r="2" fill="#f1d38b"/>
+    <path d="M18 108h204" stroke="#c3a46b" stroke-width="2"/>
+  </symbol>
+  <symbol id="room-music" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M42 54h110v39H42z" fill="#252122" stroke="#bf9d64" stroke-width="3"/>
+    <path d="M54 93v15m86-15v15m-70-38h54" stroke="#bf9d64" stroke-width="3"/>
+    <path d="M152 54q32-8 39 6v33h-39z" fill="#3d3030" stroke="#bf9d64" stroke-width="3"/>
+    <path d="M157 93v15m28-15v15" stroke="#bf9d64" stroke-width="3"/>
+    <path d="M48 64h98m-92 0v21m12-21v21m12-21v21m12-21v21m12-21v21m12-21v21" stroke="#e0d0aa" stroke-width="2"/>
+    <path d="M178 21v28m-13-17 13 17 13-17" fill="none" stroke="#cfaa6d" stroke-width="3"/>
+    <circle cx="178" cy="51" r="5" fill="#f0d28a"/>
+  </symbol>
+  <symbol id="room-ruin" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="m12 101 33-48 18 25 30-49 29 54 23-34 36 51z" fill="#625348"/>
+    <path d="m23 97 28-38 13 18 28-44 19 39 26-26 28 43" fill="none" stroke="#ad8a61" stroke-opacity=".65" stroke-width="3"/>
+    <path d="M145 104q13-28 26 0 14-24 27 0" fill="none" stroke="#92aa86" stroke-width="5"/>
+    <circle cx="72" cy="35" r="3" fill="#e7d29e"/>
+    <circle cx="184" cy="43" r="2" fill="#e7d29e"/>
+  </symbol>
+  <symbol id="room-map" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M47 37h147l-13 57H59z" fill="#67543b" stroke="#c6a76c" stroke-width="3"/>
+    <path d="m61 45 47 7-7 35-42-4zm50 7 31-9 21 25-28 16zm-47-8 111 40" fill="#d0bd91" stroke="#80694b" stroke-width="2"/>
+    <path d="m111 52 10 12-10 12-10-12z" fill="#9b4b46"/>
+    <path d="M120 93v21m-42 0h84" stroke="#b08f5b" stroke-width="3"/>
+    <circle cx="121" cy="62" r="3" fill="#7e383b"/>
+  </symbol>
+  <symbol id="room-bell" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M110 22h20v13h-20zm-15 54q25-56 50 0l11 10H84z" fill="#ad8d57" stroke="#e0c77e" stroke-width="3"/>
+    <path d="M85 88h70m-39 8q4 12 8 0" fill="none" stroke="#d5bc78" stroke-width="3"/>
+    <path d="M39 40h45v52H39zm117 0h45v52h-45z" fill="#1b242a" stroke="#a88d60" stroke-width="3"/>
+    <path d="M61 40v52m117-52v52" stroke="#a88d60" stroke-width="2"/>
+    <path d="M120 95v17m-10 0h20" stroke="#c8ae72" stroke-width="3"/>
+  </symbol>
+  <symbol id="room-well" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <ellipse cx="120" cy="86" rx="49" ry="23" fill="#171b1e" stroke="#a38b60" stroke-width="5"/>
+    <ellipse cx="120" cy="84" rx="33" ry="12" fill="#263a41"/>
+    <path d="M71 85v26m98-26v26m-98 0q49 22 98 0" fill="none" stroke="#9a8058" stroke-width="5"/>
+    <path d="M120 22v48m-15-38 15-10 15 10" fill="none" stroke="#b99c67" stroke-width="3"/>
+    <circle cx="120" cy="68" r="4" fill="#e7d29e"/>
+  </symbol>
+  <symbol id="room-passage" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M76 103V48q0-39 44-39t44 39v55" fill="#1b2024" stroke="#aa8d5d" stroke-width="4"/>
+    <path d="M91 102V49q0-25 29-25t29 25v53" fill="#4b4038" stroke="#7e6c4f" stroke-width="3"/>
+    <path d="M106 34v67m29-67v67m-29-45h29m-29 22h29" stroke="#ad9565" stroke-opacity=".5" stroke-width="2"/>
+    <path d="M31 104h45m88 0h45" stroke="#b49a67" stroke-width="3"/>
+    <circle cx="120" cy="72" r="3" fill="#e5ca88"/>
+  </symbol>
+  <symbol id="room-archive" viewBox="0 0 240 140">
+    <use href="#room-library"/>
+    <path d="M0 100q30-10 60 0t60 0 60 0 60 0v40H0z" fill="#3d6970" opacity=".72"/>
+    <path d="M29 110q13-5 26 0m64 8q13-5 26 0m52-8q13-5 26 0" fill="none" stroke="#a3c8b6" stroke-width="2"/>
+    <path d="M80 90h24v12H80zm61-18h18v15h-18z" fill="#c3b28c" opacity=".8"/>
+  </symbol>
+  <symbol id="room-threshold" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M83 104V24h74v80z" fill="#171a1d" stroke="#c1a16a" stroke-width="4"/>
+    <path d="M96 104V38h48v66z" fill="url(#fire)" opacity=".72"/>
+    <path d="M107 104V48h26v56z" fill="#191b1d" stroke="#ddc082" stroke-width="2"/>
+    <circle cx="128" cy="77" r="3" fill="#f7dda0"/>
+    <path d="M70 105h100M36 83l24 21m144-21-24 21" stroke="#a78c5e" stroke-width="3"/>
+  </symbol>
+  <symbol id="room-parlor" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M37 72q0-19 20-19h37q18 0 18 19v24H37z" fill="#743e45" stroke="#c09a68" stroke-width="3"/>
+    <path d="M43 96v12m62-12v12m30-12v12" stroke="#b28e5e" stroke-width="3"/>
+    <path d="M143 68h56v28h-56z" fill="#47342d" stroke="#c09a68" stroke-width="3"/>
+    <path d="M153 67q3-17 18-17t18 17m-28 0V58h20v9" fill="#d0b984" stroke="#b08c59" stroke-width="2"/>
+    <path d="M163 51v-8m-12 8h39" stroke="#b08c59" stroke-width="2"/>
+    <path d="M48 37h44v22H48z" fill="url(#red-glow)" stroke="#b28e5e" stroke-width="3"/>
+  </symbol>
+  <symbol id="room-memory" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M39 31h162v67H39z" fill="#171a1e" stroke="#7f8a82" stroke-width="2"/>
+    <path d="M52 45h136m-136 12h92m-92 12h115m-115 12h71" stroke="#d1c39f" stroke-opacity=".7" stroke-width="2"/>
+    <path d="M52 45h7m0 12h7m-7 12h7m0 12h7" stroke="#d99a76" stroke-width="3"/>
+    <circle cx="189" cy="96" r="7" fill="#d6bd80" opacity=".8"/>
+    <path d="M102 105h36" stroke="#a08a63" stroke-width="2"/>
+  </symbol>
+  <symbol id="room-generic" viewBox="0 0 240 140">
+    <use href="#room-shell"/>
+    <path d="M90 45h60v58H90z" fill="#20272b" stroke="#a98d5f" stroke-width="3"/>
+    <path d="M98 53h44v42H98z" fill="url(#blue-glow)" opacity=".75"/>
+    <path d="M120 54v39m-21-20h43" stroke="#d4bd83" stroke-width="2"/>
+    <circle cx="120" cy="73" r="7" fill="#e7d29e" opacity=".7"/>
+    <path d="M45 105h150" stroke="#a98d5f" stroke-opacity=".5" stroke-width="2"/>
+  </symbol>
+</svg>

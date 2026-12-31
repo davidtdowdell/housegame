@@ -389,9 +389,7 @@ class Game {
     return firstX === secondX && firstY === secondY;
   }
 
-  findMonsterPath(monster, target) {
-    const startKey = `${monster.x},${monster.y}`;
-    const targetKey = `${target.roomX},${target.roomY}`;
+  findRoomPath(startKey, targetKey) {
     if (startKey === targetKey) return { distance: 0, direction: null };
     const queue = [{ key: startKey, distance: 0, firstDirection: null }];
     const visited = new Set([startKey]);
@@ -422,6 +420,65 @@ class Game {
       }
     }
     return null;
+  }
+
+  findRoomCycleDistance(roomKey) {
+    const room = this.rooms[roomKey];
+    if (!room) return null;
+    let minimum = Infinity;
+    Object.keys(DIRECTIONS).forEach(direction => {
+      if (!room.doors.includes(direction)) return;
+      const [dx, dy] = DIRECTIONS[direction];
+      const neighborKey = `${room.x + dx},${room.y + dy}`;
+      if (!this.rooms[neighborKey]) return;
+      const path = this.findRoomPath(neighborKey, roomKey);
+      if (path) minimum = Math.min(minimum, path.distance + 1);
+    });
+    return Number.isFinite(minimum) ? minimum : null;
+  }
+
+  minimumRoomTourDistance(players, roomKeys) {
+    const targets = [...new Set(roomKeys)];
+    if (!targets.length) return 0;
+    let minimum = Infinity;
+    const visitTargets = (startKey, currentKey, remaining, distance, firstTarget) => {
+      if (!remaining.length) {
+        minimum = Math.min(minimum, distance);
+        return;
+      }
+      remaining.forEach((targetKey, index) => {
+        if (firstTarget && targetKey === startKey && remaining.length > 1) return;
+        let pathDistance;
+        if (targetKey === currentKey) {
+          const cycleDistance = this.findRoomCycleDistance(startKey);
+          if (!firstTarget || cycleDistance === null) return;
+          pathDistance = cycleDistance;
+        } else {
+          const path = this.findRoomPath(currentKey, targetKey);
+          if (!path) return;
+          pathDistance = path.distance;
+        }
+        visitTargets(
+          startKey,
+          targetKey,
+          remaining.filter((key, targetIndex) => targetIndex !== index),
+          distance + pathDistance,
+          false,
+        );
+      });
+    };
+    players.filter(player => !player.ghost).forEach(player => {
+      const startKey = `${player.roomX},${player.roomY}`;
+      visitTargets(startKey, startKey, targets, 0, true);
+    });
+    return Number.isFinite(minimum) ? minimum : null;
+  }
+
+  findMonsterPath(monster, target) {
+    return this.findRoomPath(
+      `${monster.x},${monster.y}`,
+      `${target.roomX},${target.roomY}`,
+    );
   }
 
   planMonsterActions() {
@@ -1025,6 +1082,18 @@ class Game {
         room => !occupiedRooms.includes(`${room.x},${room.y}`),
       );
       const exitRoom = randomOf(availableExits.length ? availableExits : Object.values(this.rooms));
+      const survivorDistances = Object.values(this.players)
+        .filter(player => player.id !== guest.id && !player.ghost)
+        .map(player => this.findRoomPath(
+          `${player.roomX},${player.roomY}`,
+          `${exitRoom.x},${exitRoom.y}`,
+        ))
+        .filter(Boolean)
+        .map(path => path.distance);
+      const roundsToEscape = Math.max(
+        6,
+        (survivorDistances.length ? Math.min(...survivorDistances) : 0) + 1,
+      );
       this.haunt = {
         id,
         type,
@@ -1036,7 +1105,7 @@ class Game {
         guestId: guest.id,
         exitRoom: `${exitRoom.x},${exitRoom.y}`,
         exitRoomName: this.describeLore(exitRoom.name),
-        turnsToEscape: 6,
+        roundsToEscape,
       };
     } else {
       const preferredIds = [];
@@ -1060,20 +1129,25 @@ class Game {
       while (memoryRooms.length < memoryRoomLimit && remainingRooms.length) {
         memoryRooms.push(remainingRooms.shift());
       }
+      const travelDistance = this.minimumRoomTourDistance(
+        Object.values(this.players),
+        memoryRooms,
+      );
+      const roundsToRemember = Math.max(12, (travelDistance === null ? 0 : travelDistance) + 1);
       this.haunt = {
         id,
         type,
         name: 'The House Remembers',
-        description: 'The rooms replay the night the family vanished. Visit every marked memory-room within 12 rounds; every player acts once per round. Restore the whole story before the house forgets you.',
+        description: `The rooms replay the night the family vanished. Visit every marked memory-room within ${roundsToRemember} rounds; every player acts once per round. Restore the whole story before the house forgets you.`,
         startRound: this.round,
         memoryRooms,
         visitedRooms: [],
-        roundsToRemember: 12,
+        roundsToRemember,
       };
       if (this.storyChoices.medicalTruth || this.storyChoices.childPromise) {
         this.haunt.description = this.storyChoices.medicalTruth === 'exposed'
-          ? 'The rooms replay the night the family vanished. The confession you exposed has become the house’s first memory. Visit every marked memory-room within 12 rounds; every player acts once per round.'
-          : 'The rooms replay the night the family vanished. The promise you made—or refused—has become the house’s first memory. Visit every marked memory-room within 12 rounds; every player acts once per round.';
+          ? `The rooms replay the night the family vanished. The confession you exposed has become the house’s first memory. Visit every marked memory-room within ${roundsToRemember} rounds; every player acts once per round.`
+          : `The rooms replay the night the family vanished. The promise you made—or refused—has become the house’s first memory. Visit every marked memory-room within ${roundsToRemember} rounds; every player acts once per round.`;
       }
     }
     this.rememberHouse(`The house woke into ${this.haunt.name}, using your choices to decide what it would remember.`);
@@ -1134,7 +1208,7 @@ class Game {
         winner = 'the house';
       } else if (guest && guest.ghost) {
         winner = 'survivors';
-      } else if (this.round - this.haunt.startRound >= this.haunt.turnsToEscape) {
+      } else if (this.round - this.haunt.startRound >= this.haunt.roundsToEscape) {
         winner = 'the house';
       }
       if (winner) {
@@ -1299,7 +1373,7 @@ class Game {
     if (this.haunt.type === 'hollow_guest') {
       return player.id === this.haunt.guestId
         ? `You are the Hollow Guest. Eliminate the other players before they reach ${this.haunt.exitRoomName}.`
-        : `Escape to ${this.haunt.exitRoomName} within ${this.haunt.turnsToEscape - (this.round - this.haunt.startRound)} rounds.`;
+        : `Escape to ${this.haunt.exitRoomName} within ${this.haunt.roundsToEscape - (this.round - this.haunt.startRound)} rounds.`;
     }
     return `Visit every memory-room: ${this.haunt.memoryRooms.map(key => this.describeLore(this.rooms[key].name)).join(', ')}. Restored ${this.haunt.visitedRooms.length}/${this.haunt.memoryRooms.length}. ${Math.max(0, this.haunt.roundsToRemember - (this.round - this.haunt.startRound))} rounds remain.`;
   }

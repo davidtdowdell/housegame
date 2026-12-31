@@ -1,6 +1,7 @@
 class Monster {
   constructor(id, definition, x, y) {
     this.id = id;
+    this.kind = definition.id;
     this.name = definition.name;
     this.description = definition.description;
     this.stats = { ...definition.stats };
@@ -15,6 +16,7 @@ class Monster {
   serialize() {
     return {
       id: this.id,
+      kind: this.kind,
       name: this.name,
       description: this.description,
       stats: this.stats,
